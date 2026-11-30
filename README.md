@@ -21,7 +21,7 @@ Aplikasi ini diletakkan di `apps/anugerah2026/` dalam repository `adamismail85/m
 ## URL GitHub Pages
 Selepas Pages diaktifkan pada branch `main` / folder `/ (root)`, URL aplikasi ialah:
 
-`https://adamismail85.github.io/EduPersonalHUB/apps/anugerah2026/`
+`https://adamismail85.github.io/majlis/apps/anugerah2026/`
 
 ## Dokumentasi
 - `DEPLOYMENT.md` — panduan backend, frontend dan ujian.
