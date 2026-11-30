@@ -953,12 +953,42 @@
               <p class="text-xs text-slate-400 mt-1">Muat turun senarai murid untuk Excel.</p>
             </button>
           </div>
+
+          <!-- Import Pukal Murid -->
           <div class="surface rounded-2xl p-5 space-y-3">
-            <h3 class="text-sm font-semibold text-white">Import Pukal Senarai Murid (CSV)</h3>
-            <p class="text-xs text-slate-400">Lajur wajib: <code class="text-champagne-200">student_name,class</code> (pilihan: <code class="text-champagne-200">student_id</code>).</p>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h3 class="text-sm font-semibold text-white">Import Pukal Senarai Murid (CSV)</h3>
+                <p class="text-xs text-slate-400 mt-0.5">Lajur wajib: <code class="text-champagne-200">student_name,class</code> (pilihan: <code class="text-champagne-200">student_id</code>).</p>
+              </div>
+              <button id="btnDownloadStudentCsvTemplate" type="button"
+                class="px-4 py-2 rounded-xl bg-ink-900 hover:bg-ink-800 border border-champagne-300/30 text-champagne-200 text-xs font-medium flex items-center gap-2 transition cursor-pointer self-start sm:self-auto">
+                <i class="fa-solid fa-file-arrow-down"></i>
+                <span>Muat Turun Template CSV</span>
+              </button>
+            </div>
             <div class="flex flex-col sm:flex-row gap-3">
               <input id="csvImportFile" type="file" accept=".csv" class="flex-1 bg-ink-900 border border-slate-700 rounded-xl px-4 py-2 text-xs text-slate-300" />
-              <button id="btnImportStudentsCsv" type="button" class="btn-gold px-6 py-2.5 rounded-xl font-semibold text-xs uppercase tracking-wider cursor-pointer">Import CSV</button>
+              <button id="btnImportStudentsCsv" type="button" class="btn-gold px-6 py-2.5 rounded-xl font-semibold text-xs uppercase tracking-wider cursor-pointer">Import CSV Murid</button>
+            </div>
+          </div>
+
+          <!-- Import Pukal Akaun Admin / Pengguna -->
+          <div class="surface rounded-2xl p-5 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h3 class="text-sm font-semibold text-white">Import Pukal Akaun Admin / Pengguna (CSV)</h3>
+                <p class="text-xs text-slate-400 mt-0.5">Lajur wajib: <code class="text-champagne-200">username,display_name,password</code> (kata laluan min. 14 aksara, maks. 50 rekod/sesi).</p>
+              </div>
+              <button id="btnDownloadUserCsvTemplate" type="button"
+                class="px-4 py-2 rounded-xl bg-ink-900 hover:bg-ink-800 border border-emerald-400/30 text-emerald-300 text-xs font-medium flex items-center gap-2 transition cursor-pointer self-start sm:self-auto">
+                <i class="fa-solid fa-file-arrow-down"></i>
+                <span>Muat Turun Template CSV</span>
+              </button>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-3">
+              <input id="csvUserImportFile" type="file" accept=".csv" class="flex-1 bg-ink-900 border border-slate-700 rounded-xl px-4 py-2 text-xs text-slate-300" />
+              <button id="btnImportUsersCsv" type="button" class="btn-gold px-6 py-2.5 rounded-xl font-semibold text-xs uppercase tracking-wider cursor-pointer">Import CSV Admin</button>
             </div>
           </div>
         </div>
@@ -2393,10 +2423,50 @@ function jsonResponse(success, message, data) { return ContentService.createText
       document.getElementById('btnImportStudentsCsv').addEventListener('click', async () => {
         const f = document.getElementById('csvImportFile').files[0];
         if (!f) return Swal.fire('Tiada Fail', 'Pilih fail CSV dahulu.', 'warning');
+        Swal.fire({ title: 'Mengimport Senarai Murid...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
         try {
           const res = await ApiService.post('importStudentsCsv', { csv: await f.text() });
           if (!res.success) throw new Error(res.message);
           Swal.fire('Selesai', `${res.data.added} ditambah, ${res.data.skipped} dilangkau.`, 'success');
+          document.getElementById('csvImportFile').value = '';
+          refreshAllAdminData();
+        } catch (err) { Swal.fire('Ralat', err.message, 'error'); }
+      });
+
+      document.getElementById('btnDownloadStudentCsvTemplate').addEventListener('click', () => {
+        const csvTemplate = '\uFEFF' + [
+          'student_id,student_name,class',
+          'ST001,AHMAD BIN ALI,6 Bestari',
+          'ST002,SITI NURHALIZA BINTI HASSAN,6 Cemerlang'
+        ].join('\r\n');
+        downloadTextFile('template-import-murid.csv', csvTemplate);
+      });
+
+      document.getElementById('btnDownloadUserCsvTemplate').addEventListener('click', () => {
+        const csvTemplate = '\uFEFF' + [
+          'username,display_name,password',
+          'guru.penyelaras1,Cikgu Aiman Hakimi,KataLaluanKuat!2026A',
+          'guru.penyelaras2,Ustazah Nurul Huda,KataLaluanKuat!2026B'
+        ].join('\r\n');
+        downloadTextFile('template-import-admin.csv', csvTemplate);
+      });
+
+      document.getElementById('btnImportUsersCsv').addEventListener('click', async () => {
+        const f = document.getElementById('csvUserImportFile').files[0];
+        if (!f) return Swal.fire('Tiada Fail', 'Pilih fail CSV akaun admin dahulu.', 'warning');
+        Swal.fire({ title: 'Mengimport & Menyulitkan Akaun...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+        try {
+          const res = await ApiService.post('importUsersCsv', { csv: await f.text() });
+          if (!res.success) throw new Error(res.message);
+          const errList = (res.data.errors || []).length
+            ? `<div class="text-left text-xs text-amber-300 mt-3 max-h-36 overflow-y-auto space-y-1">${res.data.errors.map(e => `<p>• ${escapeHtml(e)}</p>`).join('')}</div>`
+            : '';
+          Swal.fire({
+            icon: res.data.added > 0 ? 'success' : 'warning',
+            title: 'Import Admin Selesai',
+            html: `<p class="text-sm">${res.data.added} akaun ditambah, ${res.data.skipped} dilangkau.</p>${errList}`
+          });
+          document.getElementById('csvUserImportFile').value = '';
           refreshAllAdminData();
         } catch (err) { Swal.fire('Ralat', err.message, 'error'); }
       });
