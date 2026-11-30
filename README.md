@@ -1,6 +1,6 @@
 # Sistem Majlis Anugerah Kecemerlangan 2026
 
-Aplikasi ini diletakkan di `apps/anugerah2026/` dalam repository `adamismail85/EduPersonalHUB`.
+Aplikasi ini diletakkan di `apps/anugerah2026/` dalam repository `adamismail85/majlis`.
 
 ## Seni bina
 - Frontend: HTML, CSS dan JavaScript di GitHub Pages.
